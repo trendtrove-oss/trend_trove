@@ -494,56 +494,9 @@ fbq('init', '29597322726586703');
 fbq('track', 'PageView');
 </script>
 <!-- End Meta Pixel Code -->
-
-<style id="tt-mobile-deploy-overrides">
-@media(max-width:700px){
-  html,body{width:100%;max-width:100%;overflow-x:hidden}
-  .hdr{width:100%;max-width:100%}
-  header.top{grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;padding:8px 10px!important}
-  header.top .logo{min-width:0!important;max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header.top .tools{gap:0!important}
-  header.top .ibtn,.hdr .ibtn{width:38px!important;min-width:38px!important;height:40px!important}
-  .strip{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .strip .tabs,.strip .nl{flex-wrap:nowrap!important}
-  .strip .tab,.strip .nl a{padding:11px 9px!important;font-size:.88rem!important}
-  .hdr .srch{width:100%;padding:7px 10px 10px!important}
-  .hdr .srch input{width:100%;min-width:0}
-  .hero,.sect,.tabs,.subs,.grid,.ptitle,.fbar{width:100%;max-width:100%;padding-left:14px!important;padding-right:14px!important}
-  .hero{padding-top:28px!important}
-  .hero h1{font-size:clamp(2rem,9vw,3rem)!important}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
-  .item{min-width:0!important}
-  .pic{width:100%;aspect-ratio:4/5}
-  .info{padding:9px!important}
-  .info h3{font-size:.95rem!important;overflow-wrap:anywhere}
-  .price{font-size:1rem!important}
-  .add,.buy,.cta,.btn,.sv-back{min-height:42px}
-  .tiles{gap:10px!important}
-  .tile{flex:0 0 42vw!important;max-width:180px!important}
-  .subs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .sgrid{grid-template-columns:1fr!important}
-  #adm{padding:10px!important}
-  #adm .box{width:100%!important;max-width:420px;max-height:90dvh!important;overflow:auto}
-  .sv-in,.pd-in{padding-left:12px!important;padding-right:12px!important}
-  .pd-grid{grid-template-columns:minmax(0,1fr)!important}
-  .pd-photo{max-height:58vh!important}
-  .pd-act{flex-wrap:wrap}
-  .pd-act>*{min-width:0}
-  .wot{font-size:.78rem!important}
-  .wot th,.wot td{padding:7px 4px!important}
-  .ann{font-size:.85rem;padding-left:10px;padding-right:40px}
-}
-@media(max-width:380px){
-  .logo{font-size:.92rem!important}
-  .grid{gap:8px!important}
-  .info h3{font-size:.88rem!important}
-  .tile{flex-basis:48vw!important}
-  .strip .tab,.strip .nl a{font-size:.82rem!important;padding-left:7px!important;padding-right:7px!important}
-}
-</style>
-
-<link id="tt-favicon" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23D4A298%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22%231f1a18%22 font-family=%22Georgia%22%3ET%3C/text%3E%3C/svg%3E"></head>
-<body class="home"><!-- Meta Pixel noscript -->
+</head>
+<body class="home">
+<!-- Meta Pixel noscript -->
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=29597322726586703&ev=PageView&noscript=1"
 alt=""></noscript>
@@ -600,11 +553,6 @@ alt=""></noscript>
 <script id="app">
 // ---- Change your shop settings here ----
 const cfg = JSON.parse(document.getElementById("cfg").textContent);
-// Activate Supabase credentials embedded in older builds under sbOff.
-if(!cfg.sb && cfg.sbOff && cfg.sbOff.url && cfg.sbOff.key){
-  cfg.sb = {url: cfg.sbOff.url, key: cfg.sbOff.key};
-}
-
 try{const c=JSON.parse(localStorage.getItem("tt_cloud_v1")||"null");if(c){if(c.s)Object.assign(cfg,c.s);if(c.p)cfg.items=c.p;}}catch(e){}
 let WHATSAPP = cfg.wa;
 const PRODUCTS = [];
@@ -662,7 +610,7 @@ document.addEventListener("click",e=>{
   const tb=t.closest&&t.closest("[data-cat]");if(tb){gotoCat(tb.dataset.cat,tb.dataset.sub);return;}
   const sb=t.closest&&t.closest(".sub");if(sb&&sb.dataset.s){sub=sb.dataset.s;renderSubs();renderProducts();return;}
   const vw=t.closest&&t.closest("[data-view]");if(vw){openDetail(vw.dataset.view);return;}
-  const chb=t.closest&&t.closest("#chat");if(chb){e.preventDefault();openChat();return;}
+  const chb=t.closest&&t.closest("#chat");if(chb){e.preventDefault();if(typeof window.fbq==="function")window.fbq("track","Contact",{content_name:"Website live chat"});openChat();return;}
   const ml=t.closest&&t.closest("[data-mglogin]");if(ml){manageEntry();return;}
   const pg=t.closest&&t.closest("[data-page]");if(pg){openPage(pg.dataset.page);return;}
   const mg=t.closest&&t.closest("[data-mng]");if(mg){openSV("prod",mg.dataset.mng);return;}
@@ -684,19 +632,6 @@ const H5=5*3600*1000;
 function myOrders(){try{return JSON.parse(localStorage.getItem("tt_orders")||"[]");}catch(_){return[];}}
 function saveMy(a){try{localStorage.setItem("tt_orders",JSON.stringify(a.slice(0,30)));}catch(_){}}
 const SBK="tt_jwt";
-const SBR="tt_refresh";
-function sbSaveAuth(j){try{if(j&&j.access_token)sessionStorage.setItem(SBK,j.access_token);if(j&&j.refresh_token)sessionStorage.setItem(SBR,j.refresh_token);}catch(_){}}
-async function sbRefreshAuth(){
-  let rt=null;try{rt=sessionStorage.getItem(SBR);}catch(_){}
-  if(!rt)return false;
-  try{
-    const r=await fetch(sbU("/auth/v1/token?grant_type=refresh_token"),{method:"POST",headers:{apikey:cfg.sb.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:rt})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.access_token)return false;
-    sbSaveAuth(j);return true;
-  }catch(_){return false;}
-}
-
 const SB_SQL=`-- ===== TABLES =====
 create table if not exists docs(id uuid primary key default gen_random_uuid(), coll text not null, data jsonb not null default '{}', created bigint not null default (extract(epoch from now())*1000)::bigint);
 create index if not exists docs_coll_created on docs(coll, created desc);
@@ -713,7 +648,7 @@ alter table owner enable row level security;
 alter table owner_allow enable row level security;
 
 -- ===== YOUR OWNER GMAIL: only this Gmail can ever become the owner (change the address if it is different) =====
-insert into owner_allow(email) values (lower('izza30694@gmail.com')) on conflict do nothing;
+insert into owner_allow(email) values (lower('izza75314@gmail.com')) on conflict do nothing;
 -- If another Gmail became owner earlier by mistake, this removes it:
 delete from owner where exists(select 1 from owner_allow) and email not in (select email from owner_allow);
 
@@ -802,15 +737,16 @@ create policy products_write on products for all to authenticated using (is_owne
 -- Photos: run supabase_storage.sql as a second, separate query.
 `;
 function sbOn(){return !!(cfg.sb&&cfg.sb.url&&cfg.sb.key);}
+function ttNotify(message,type){
+  let n=document.getElementById("tt-save-notice");
+  if(!n){n=document.createElement("div");n.id="tt-save-notice";n.setAttribute("role","status");n.setAttribute("aria-live","polite");n.style.cssText="position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(92vw,520px);padding:13px 18px;border-radius:12px;box-shadow:0 8px 30px #0003;font:600 14px/1.4 system-ui;text-align:center;";document.body.appendChild(n);}
+  n.textContent=message;n.style.background=type==="error"?"#8f2020":"#176b43";n.style.color="#fff";n.style.display="block";
+  clearTimeout(window.__ttNoticeTimer);window.__ttNoticeTimer=setTimeout(()=>{if(n&&n.isConnected)n.remove();},6500);
+}
 function sbJwt(){try{return sessionStorage.getItem(SBK);}catch(_){return null;}}
 function sbH(){const h={apikey:cfg.sb.key,"Content-Type":"application/json"};const j=sbJwt();if(j)h.Authorization="Bearer "+j;return h;}
 function sbU(p){return cfg.sb.url.replace(/\/+$/,"")+p;}
-async function sbF(p,o){
-  const send=()=>{const h=new Headers(o&&o.headers||{});const tok=sbJwt();if(tok)h.set("Authorization","Bearer "+tok);return fetch(sbU(p),Object.assign({},o||{},{headers:h}));};
-  let r=await send();if(r.status===401&&await sbRefreshAuth())r=await send();
-  if(!r.ok){const t=await r.text();const e=new Error(t||String(r.status));e.code=r.status;throw e;}
-  if(r.status===204)return null;const tx=await r.text();try{return tx?JSON.parse(tx):null;}catch(_){return null;}
-}
+async function sbF(p,o){const r=await fetch(sbU(p),o);if(!r.ok){const t=await r.text();if(r.status===401){try{sessionStorage.removeItem(SBK);}catch(_){}}const e=new Error(t||String(r.status));e.code=r.status;throw e;}if(r.status===204)return null;const tx=await r.text();try{return tx?JSON.parse(tx):null;}catch(_){return null;}}
 function sbId(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 function sbDb(){
   const rows=async n=>{const j=await sbF("/rest/v1/docs?select=id,data,created&coll=eq."+n+"&order=created.desc&limit=500",{headers:sbH()});return{docs:(j||[]).map(r=>({id:r.id,data:()=>r.data}))};};
@@ -833,9 +769,8 @@ async function sbUpload(uri){
   const i=uri.indexOf(","),mime=(uri.slice(5,i).split(";")[0])||"image/jpeg",bin=atob(uri.slice(i+1)),u8=new Uint8Array(bin.length);
   for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
   const ext=mime.indexOf("png")>=0?"png":mime.indexOf("webp")>=0?"webp":"jpg",name=sbId()+"."+ext;
-  const send=()=>fetch(sbU("/storage/v1/object/shop/"+name),{method:"POST",headers:{apikey:cfg.sb.key,Authorization:"Bearer "+sbJwt(),"Content-Type":mime,"x-upsert":"true","cache-control":"max-age=31536000"},body:u8});
-  let r=await send();if(r.status===401&&await sbRefreshAuth())r=await send();
-  if(!r.ok)throw new Error("Photo upload failed ("+r.status+"): "+(await r.text()).slice(0,180));
+  const r=await fetch(sbU("/storage/v1/object/shop/"+name),{method:"POST",headers:{apikey:cfg.sb.key,Authorization:"Bearer "+sbJwt(),"Content-Type":mime,"x-upsert":"true","cache-control":"max-age=31536000"},body:u8});
+  if(!r.ok)throw new Error("Photo upload failed ("+r.status+")");
   return sbU("/storage/v1/object/public/shop/"+name);
 }
 async function cloudRefresh(){
@@ -852,7 +787,7 @@ async function cloudRefresh(){
     if(st)Object.assign(cfg,st);if(items)cfg.items=items;
     try{localStorage.setItem("tt_cloud_v1",JSON.stringify({s:st,p:items}));localStorage.setItem("tt_cloud_sig",sig);}catch(e){}
     applyCfg();
-  }catch(e){}
+  }catch(e){console.warn("Trend Trove: Supabase refresh failed",e);}
 }
 async function sbRecoveryCheck(){
   if(!sbOn()||!location.hash||location.hash.indexOf("access_token")<0)return;
@@ -926,12 +861,12 @@ function sbLogin(ok){
         if(p!==pw2.value){fail("The two passwords do not match.");return;}
         const r=await fetch(sbU("/auth/v1/signup"),{method:"POST",headers:{apikey:cfg.sb.key,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
         if(!r.ok){fail(/already|registered|exists/i.test(JSON.stringify(j))?"This Gmail already has an account. Press I already have an account, then log in.":String(j.msg||j.error_description||j.message||"Could not create the account.").slice(0,140));return;}
-        if(j.access_token){sbSaveAuth(j);const c=await claim();if(c===true){o.remove();ok();}else fail(c==="missing"?SETUPMSG:"This account is not the shop owner.");return;}
+        if(j.access_token){try{sessionStorage.setItem(SBK,j.access_token);}catch(_){}const c=await claim();if(c===true){o.remove();ok();}else fail(c==="missing"?SETUPMSG:"This account is not the shop owner.");return;}
         em.value="";pw.value="";pw2.value="";mode="login";canCreate=false;paint();good("Account created. Open your Gmail, press the confirm link, then log in here.");return;
       }
       const r=await fetch(sbU("/auth/v1/token?grant_type=password"),{method:"POST",headers:{apikey:cfg.sb.key,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.access_token){fail(/confirm/i.test(JSON.stringify(j))?"Please confirm your Gmail first (check your inbox).":"Wrong email or password. If you forgot it, press Forgot password? above to reset it.");return;}
-      sbSaveAuth(j);
+      try{sessionStorage.setItem(SBK,j.access_token);}catch(_){}
       const c=await claim();if(c===true){o.remove();ok();}else fail(c==="missing"?SETUPMSG:"This account is not the shop owner. Only the owner can log in.");
     }catch(x){fail("Could not connect. Check your internet and try again.");}finally{go.disabled=false;}};
   fp.onclick=()=>{pw.value="";pw2.value="";mode="reset";paint();};
@@ -970,11 +905,13 @@ $("#order").onclick=async()=>{
   const ids=Object.keys(cart);
   const items=ids.map(i=>{const p=PRODUCTS.find(x=>x.id==cid(i));return{id:p.id,name:p.name,size:csz(i)||"",qty:cart[i],price:p.price};});
   const total=items.reduce((a,x)=>a+x.price*x.qty,0);
+  if(typeof window.fbq==="function")window.fbq("track","InitiateCheckout",{currency:"PKR",value:total,num_items:items.reduce((a,x)=>a+x.qty,0),contents:items.map(x=>({id:String(x.id),quantity:x.qty,item_price:x.price})),content_type:"product"});
   const rec={name:nm,phone:ph,address:ad,items,total,status:"Pending",created:Date.now()};
   const b=$("#order");b.disabled=true;b.textContent="Placing order…";
   try{
     const db=await ordDb();if(!db)throw new Error("nodb");
     const ref=await db.collection("orders").add(rec);
+    if(typeof window.fbq==="function")window.fbq("track","Lead",{currency:"PKR",value:total,content_type:"product",contents:items.map(x=>({id:String(x.id),quantity:x.qty,item_price:x.price}))});
     const a=myOrders();a.unshift({id:ref.id,created:rec.created,total,n:items.length,cancelled:false,name:nm,phone:ph});saveMy(a);
     ids.forEach(k=>delete cart[k]);renderCart();$("#cart").classList.remove("open");
     window.__lastRec=rec;showMyOrders(true);
@@ -1018,6 +955,8 @@ $("#owa").onclick=()=>{
   const ids=Object.keys(cart);if(!ids.length)return;
   const items=ids.map(i=>{const p=PRODUCTS.find(x=>x.id==cid(i));return{id:p.id,name:p.name,size:csz(i)||"",qty:cart[i],price:p.price};});
   const rec={name:nm,phone:ph,address:ad,items,total:items.reduce((a,x)=>a+x.price*x.qty,0),status:"Pending",created:Date.now(),channel:"WhatsApp"};
+  if(typeof window.fbq==="function")window.fbq("track","InitiateCheckout",{currency:"PKR",value:rec.total,num_items:items.reduce((a,x)=>a+x.qty,0),content_type:"product",contents:items.map(x=>({id:String(x.id),quantity:x.qty,item_price:x.price}))});
+  if(typeof window.fbq==="function")window.fbq("track","Contact",{content_name:"WhatsApp order",currency:"PKR",value:rec.total});
   openWA(rec);
   rememberLocal(rec);setTimeout(()=>showMyOrders("wa"),400);
   ordDb().then(async db=>{if(!db)return;const ref=await db.collection("orders").add(rec);const a=myOrders();const e=a.find(x=>x.id==="L"+rec.created);if(e){e.id=ref.id;delete e.local;saveMy(a);}}).catch(()=>{});
@@ -1177,6 +1116,7 @@ function trustBlock(){
 }
 function openDetail(id){
   const p=PRODUCTS.find(x=>String(x.id)===String(id));if(!p)return;
+  if(typeof window.fbq==="function")window.fbq("track","ViewContent",{content_name:p.name,content_ids:[String(p.id)],content_type:"product",currency:"PKR",value:Number(p.price)||0});
   closeDetail();
   const imgs=(p.imgs&&p.imgs.length)?p.imgs:(IMG[p.id]?[IMG[p.id]]:[]);
   let qty=1,cur=0,size=(p.sizes&&p.sizes[0])||"";
@@ -1219,8 +1159,8 @@ function openDetail(id){
   const acts=h$("div",{class:"pd-row"});
   if(p.sold)acts.append(h$("button",{class:"pd-add",disabled:"",text:"Sold out"}));
   else acts.append(
-    h$("button",{class:"pd-add",text:"Add to cart",onclick:()=>{const k=key();cart[k]=(cart[k]||0)+qty;renderCart();cartEl().classList.add("open");}}),
-    h$("button",{class:"pd-order",text:"Order now",onclick:()=>{const k=key();cart[k]=cart[k]?Math.max(cart[k],qty):qty;renderCart();closeDetail();cartEl().classList.add("open");const nm=document.getElementById("name");if(nm)setTimeout(()=>nm.focus(),300);}}));
+    h$("button",{class:"pd-add",text:"Add to cart",onclick:()=>{const k=key();cart[k]=(cart[k]||0)+qty;if(typeof window.fbq==="function")window.fbq("track","AddToCart",{content_name:p.name,content_ids:[String(p.id)],content_type:"product",currency:"PKR",value:(Number(p.price)||0)*qty});renderCart();cartEl().classList.add("open");}}),
+    h$("button",{class:"pd-order",text:"Order now",onclick:()=>{const k=key();cart[k]=cart[k]?Math.max(cart[k],qty):qty;if(typeof window.fbq==="function")window.fbq("track","AddToCart",{content_name:p.name,content_ids:[String(p.id)],content_type:"product",currency:"PKR",value:(Number(p.price)||0)*qty});renderCart();closeDetail();cartEl().classList.add("open");const nm=document.getElementById("name");if(nm)setTimeout(()=>nm.focus(),300);}}));
   const blocks=[];Object.keys(SUB[p.cat]||{}).forEach(n=>{if(SUB[p.cat][n].ids.includes(p.id))blocks.push(n);});
   const stockEl=(typeof p.stock==="number"&&p.stock>0)?h$("div",{class:"pd-stock"},h$("b",{text:p.stock+" in stock"}),p.stock<=5?document.createTextNode(" · hurry, few left"):null):null;
   const moreEl=h$("button",{class:"pd-more",text:"More "+(blocks[0]||LBL[p.cat]||p.cat),onclick:()=>{closeDetail();gotoCat(p.cat,blocks[0]||"");}});
@@ -1490,31 +1430,14 @@ function renderSliderOld(){
   el.append(dots);
   slT=setInterval(()=>show(slI+1),5000);
 }
-function updateFavicon(){
-  let link=document.getElementById("tt-favicon");
-  if(!link){link=document.createElement("link");link.id="tt-favicon";link.rel="icon";document.head.append(link);}
-  if(cfg.logoImg){
-    link.type=cfg.logoImg.startsWith("data:image/svg")?"image/svg+xml":"image/png";
-    link.href=cfg.logoImg;
-  }else{
-    const initials=(String(cfg.name||"T").trim().split(/\\s+/).map(x=>x[0]||"").join("").slice(0,2)||"T").toUpperCase();
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="'+(cfg.accent||"#D49C8B")+'"/><text x="32" y="43" font-size="30" text-anchor="middle" fill="#1f1a18" font-family="Georgia,serif">'+initials.replace(/[<>&"]/g,"")+'</text></svg>';
-    link.type="image/svg+xml";link.href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-  }
-}
 function renderLogo(){
   const l=document.getElementById("logo");if(!l)return;
   l.innerHTML="";
-  if(cfg.logoImg){
-    l.append(h$("img",{src:cfg.logoImg,alt:cfg.name+" logo",style:"display:block;max-width:min(220px,42vw);max-height:64px;width:auto;height:auto;object-fit:contain"}));
-  }else{
-    const w=cfg.name.trim().split(/\s+/);
-    l.append(h$("span",{class:"w1",text:w[0]}));
-    if(w.length>1)l.append(h$("span",{class:"w2",text:w.slice(1).join(" ")}));
-    if(tagl())l.append(h$("small",{class:"tagl",text:tagl()}));
-  }
+  const w=cfg.name.trim().split(/\s+/);
+  l.append(h$("span",{class:"w1",text:w[0]}));
+  if(w.length>1)l.append(h$("span",{class:"w2",text:w.slice(1).join(" ")}));
+  if(tagl())l.append(h$("small",{class:"tagl",text:tagl()}));
   l.setAttribute("aria-label",cfg.name);
-  updateFavicon();
 }
 function chan(){return (cfg.channel==="email"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.email||""))?"email":(cfg.channel==="sms"?"sms":"wa");}
 function contactHref(text){
@@ -1588,7 +1511,6 @@ function applyFooter(){
   const sp=f.querySelector(".shop");if(sp&&(cfg.fname||"").trim())sp.textContent=cfg.fname.trim();
 }
 function applyCfg(){
-  updateFavicon();
   const r=document.documentElement,s=r.style;
   ["--deep","--deep-ink","--accent","--accent-ink"].forEach(k=>s.removeProperty(k));
   if(cfg.deep){s.setProperty("--deep",cfg.deep);s.setProperty("--deep-ink",inkFor(cfg.deep));}
@@ -1656,11 +1578,8 @@ async function openSV0(startTab,editId){
   if(dbNs&&!salesUnsub){salesUnsub=dbNs.collection("sales").onSnapshot(s=>{salesRows=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(salesListFn)salesListFn();},e=>{st.textContent="Sales could not load: "+(e.code||"error");});}
   const prev=()=>{cfg.deep=draft.deep;cfg.accent=draft.accent;cfg.mode=draft.mode;cfg.ann=draft.ann;cfg.items=draft.items;cfg.over=draft.over;cfg.hidden=draft.hidden;cfg.flags=draft.flags;cfg.hero=draft.hero;cfg.nopics=draft.nopics;cfg.hdr=draft.hdr;cfg.collections=draft.collections;cfg.slides=draft.slides;cfg.subs=draft.subs;cfg.fname=draft.fname;cfg.fcol=draft.fcol;cfg.banners=draft.banners;cfg.home=draft.home;cfg.sb=draft.sb;applyCfg();renderTabs();renderSubs();renderProducts();renderCart();};
   async function savePublish(){
-    if(draft.sb && draft.sb.url && draft.sb.key){
-      cfg.sb = {url: draft.sb.url.trim(), key: draft.sb.key.trim()};
-    }
-    if(!sbOn()){st.textContent="Supabase is not connected in this website file. Please use the updated deployment file.";return;}
-    if(!sbJwt()){st.textContent="Your login expired. Close Manage Store and log in again.";return;}
+    if(!sbOn()){const m="Supabase is not connected. Nothing was saved. Add your Supabase URL and publishable key in Live database, then log in and try again.";st.textContent=m;ttNotify(m,"error");return;}
+    if(!sbJwt()){const m="Your owner login has expired. Nothing was saved. Close Manage Store, log in again, and retry.";st.textContent=m;ttNotify(m,"error");return;}
     st.textContent="Saving… (uploading photos)";
     try{
       const d=JSON.parse(JSON.stringify(draft)),memo={};
@@ -1673,21 +1592,33 @@ async function openSV0(startTab,editId){
       if(items.length)await sbF("/rest/v1/products?on_conflict=id",{method:"POST",headers:H,body:JSON.stringify(items.map((it,i)=>({id:String(it.id),data:it,sort:i,updated:now})))});
       const keep=items.map(it=>encodeURIComponent(String(it.id))).join(",");
       await sbF("/rest/v1/products?"+(items.length?"id=not.in.("+keep+")":"id=not.is.null"),{method:"DELETE",headers:sbH()});
+      // Read the saved rows back from Supabase before reporting success.
+      const verify=await Promise.all([
+        sbF("/rest/v1/settings?select=key,data&key=eq.site",{headers:sbH()}),
+        sbF("/rest/v1/products?select=id,data&order=sort.asc",{headers:sbH()})
+      ]);
+      const savedIds=(verify[1]||[]).map(x=>String(x.id)).sort();
+      const expectedIds=items.map(x=>String(x.id)).sort();
+      const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==="object"?Object.keys(v).sort().reduce((o,k)=>(o[k]=stable(v[k]),o),{}):v;
+      const same=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
+      const savedSite=verify[0]&&verify[0][0]?verify[0][0].data:null;
+      const siteMatches=!!savedSite&&same(savedSite,rest);
+      const productsMatch=(verify[1]||[]).length===items.length&&(verify[1]||[]).every(row=>{
+        const expected=items.find(it=>String(it.id)===String(row.id));
+        return !!expected&&same(row.data,expected);
+      });
+      if(!siteMatches||!productsMatch||JSON.stringify(savedIds)!==JSON.stringify(expectedIds)){
+        throw new Error("Supabase save verification failed. Please sign in again and retry.");
+      }
       Object.assign(cfg,d);applyCfg();
       try{localStorage.setItem("tt_cloud_v1",JSON.stringify({s:rest,p:items}));localStorage.removeItem("tt_cloud_sig");}catch(e){}
-      svSaved=null;st.textContent="Saved. Your changes are live for everyone.";
-    }catch(err){st.textContent="Could not save: "+String((err&&err.message)||"unknown error").slice(0,160);}
+      await cloudRefresh();
+      svSaved=null;st.textContent="Saved and verified in Supabase. Refresh the page to confirm the latest products and settings load.";ttNotify("Saved successfully to Supabase. Refresh to verify your latest changes.","success");
+    }catch(err){const m="Could not save: "+String((err&&err.message)||"unknown error").slice(0,220);st.textContent=m;ttNotify(m,"error");}
 }
 async function savePublishLocal(){
-    if(JSON.stringify(draft).length>13e6){st.textContent="Too many photos. Remove a few photos or products and try again.";return;}
-    Object.assign(cfg,JSON.parse(JSON.stringify(draft)));applyCfg();
-    st.textContent="Publishing…";
-    {
-      try{const bl=new Blob([buildDoc()],{type:"text/html"});const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="index.html";document.body.append(a);a.click();a.remove();svSaved=null;
-        st.textContent="Saved. Your changes are live on this page now, and the updated file index.html was downloaded. Upload that file to your hosting (replace the old index.html) so every visitor sees the changes.";}
-      catch(err){st.textContent="Could not save: "+((err&&err.message)||"unknown error");}
-      return;
-    }
+    const m="Supabase is not connected, so nothing was saved. Connect Supabase and sign in before publishing. No index.html file will be downloaded.";
+    st.textContent=m;ttNotify(m,"error");
   }
   const saveBtn=()=>h$("button",{class:"btn go",text:"Save & publish",onclick:savePublish});
   const card=(t,...k)=>h$("div",{class:"sv-card"},h$("h3",{text:t}),k);
@@ -1791,14 +1722,8 @@ async function savePublishLocal(){
   }
   function viewShop(){
     const n=h$("input"),w=h$("input",{inputmode:"numeric"}),s=h$("input",{inputmode:"url",placeholder:"https://..."});n.value=draft.name;w.value=draft.wa;s.value=draft.site||SITE0;
-    n.oninput=()=>{draft.name=n.value.trim()||cfg.name;prev();};w.oninput=()=>{draft.wa=w.value.replace(/\D/g,"")||cfg.wa;};s.oninput=()=>{draft.site=s.value.trim();};
-    const dl=h$("input",{maxlength:"40",placeholder:"e.g. FREE DELIVERY"});dl.value=draft.delivery||"";dl.oninput=()=>{draft.delivery=dl.value.trim();};
-    const tg=h$("input",{maxlength:"40",placeholder:"e.g. Online Clothing Brand"});tg.value=draft.tagline===undefined?"Online Clothing Brand":draft.tagline;tg.oninput=()=>{draft.tagline=tg.value.trim();prev();};
-    const logoFile=h$("input",{type:"file",accept:"image/*"}),logoPreview=h$("div",{class:"pprev"}),logoMsg=h$("p",{class:"abt",text:"Use a square or transparent PNG logo. The same image will automatically become the browser tab icon (favicon)."});
-    const drawLogo=()=>{logoPreview.innerHTML="";if(draft.logoImg){logoPreview.append(h$("img",{src:draft.logoImg,alt:"Shop logo preview",style:"width:112px;height:112px;object-fit:contain;border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff"}),h$("button",{class:"btn",text:"Remove logo",onclick:()=>{draft.logoImg="";prev();drawLogo();}}));}};
-    logoFile.onchange=async()=>{const f=logoFile.files&&logoFile.files[0];if(!f)return;try{logoMsg.textContent="Preparing logo…";draft.logoImg=await compressImg(f,600,.88);prev();drawLogo();logoMsg.textContent="Logo selected. Press Save & publish below to save it permanently."; }catch(e){logoMsg.textContent="Could not read this image. Please choose another image.";}logoFile.value="";};
-    drawLogo();
-    body.append(card("Shop info",h$("label",{text:"Shop name"}),n,h$("label",{text:"Shop logo (also updates browser favicon)"}),logoFile,logoPreview,logoMsg,h$("label",{text:"Phone number with country code, no + (used for WhatsApp or SMS orders)"}),w,h$("label",{text:"Website link (must start with https://)"}),s,h$("label",{text:"Tagline under the shop name"}),tg,h$("label",{text:"Delivery note shown next to the price (optional)"}),dl,h$("p",{class:"abt",text:"Your logo and all shop settings are saved to Supabase when you press Save & publish. The same logo is used for the website header and browser tab icon."})),saveBtn());
+    n.oninput=()=>{draft.name=n.value.trim()||cfg.name;};w.oninput=()=>{draft.wa=w.value.replace(/\D/g,"")||cfg.wa;};s.oninput=()=>{draft.site=s.value.trim();};const dl=h$("input",{maxlength:"40",placeholder:"e.g. FREE DELIVERY"});dl.value=draft.delivery||"";dl.oninput=()=>{draft.delivery=dl.value.trim();};const tg=h$("input",{maxlength:"40",placeholder:"e.g. Online Clothing Brand"});tg.value=draft.tagline===undefined?"Online Clothing Brand":draft.tagline;tg.oninput=()=>{draft.tagline=tg.value.trim();};
+    body.append(card("Shop info",h$("label",{text:"Shop name"}),n,h$("label",{text:"Phone number with country code, no + (used for WhatsApp or SMS orders)"}),w,h$("label",{text:"Website link (must start with https://)"}),s,h$("label",{text:"Tagline under the shop name"}),tg,h$("label",{text:"Delivery note shown next to the price (optional)"}),dl,h$("p",{class:"abt",text:"This link is shown in the footer and the menu so customers can open, copy and share your shop. Use the link you share with customers."})),saveBtn());
   }
   function viewAbout(){
     const t=h$("textarea",{placeholder:"Tell customers who you are, what you sell and why they can trust you."});t.value=draft.about||"";
