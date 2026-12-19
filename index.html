@@ -355,7 +355,7 @@ async function send(id,from,text,name){const r=db.doc("chats/"+id),sn=await r.ge
 function drawChats(){const el=$("#chats");if(!el)return;const typed={};el.querySelectorAll("input").forEach(i=>typed[i.id]=i.value);const act=document.activeElement?.id;
 el.innerHTML=chats.filter(c=>fresh(c.msgs).length).map(c=>`<div class="card"><h3>${e(c.name)} ${c.msgs.at(-1)?.from=="c"?'<span class="st">New message</span>':""}</h3><div class="log">${bubbles(c.msgs,"a")}</div><div class="send"><input id="r_${e(c.id)}" placeholder="Write a reply" aria-label="Reply"><button class="btn" data-send="${e(c.id)}">Send</button></div></div>`).join("")||"<p>No chat messages yet.</p>";
 Object.entries(typed).forEach(([i,v])=>{const n=document.getElementById(i);if(n)n.value=v});if(act?.startsWith("r_"))document.getElementById(act)?.focus()}
-function initChat(){if(canEdit)db.collection("chats").onSnapshot(q=>{chats=q.docs.map(d=>({id:d.id,name:d.data().name,msgs:d.data().msgs||[]})).sort((a,b)=>String(b.msgs.at(-1)?.time).localeCompare(a.msgs.at(-1)?.time));drawChats()},()=>{})}
+let chatUnsub=null;function initChat(){if(!canEdit||chatUnsub)return;chatUnsub=db.collection("chats").onSnapshot(q=>{chats=q.docs.map(d=>({id:d.id,name:d.data().name,msgs:d.data().msgs||[]})).sort((a,b)=>String(b.msgs.at(-1)?.time).localeCompare(a.msgs.at(-1)?.time));drawChats()},()=>{})}
 $("#admin").addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.of){of_=d.of;onote="";showOrders()}
 if(d.x=="refresh"){try{const q=await db.collection("orders").get();orders=q.docs.flatMap(x=>(x.data().list||[]).map(o=>({...o,doc:x.id}))).sort((a,c)=>String(c.time).localeCompare(a.time));onote="Updated."}catch{onote="Could not refresh."}showOrders()}
@@ -391,12 +391,12 @@ db={
  }}
 };
 assets={async upload(file){const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").toLowerCase()||"jpg",path=`${authUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;const{error}=await sb.storage.from("boutique-assets").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(error)throw error;const{data}=sb.storage.from("boutique-assets").getPublicUrl(path);return{url:data.publicUrl};}};
-(async()=>{try{if(LOCAL_PREVIEW){ready=true;msg="Local preview mode: sign up and admin access are temporary and browser-only.";site();route();return;}const{data:{session}}=await sb.auth.getSession();if(session)await acceptSession(session.user);sb.auth.onAuthStateChange(async(_event,session)=>{if(session){await acceptSession(session.user);site();route();}else{authUser=null;user=null;me=null;owner=canEdit=false;site();route();}});site();route();initChat();
+(async()=>{try{if(LOCAL_PREVIEW){ready=true;msg="Local preview mode: sign up and admin access are temporary and browser-only.";site();route();return;}const{data:{session}}=await sb.auth.getSession();if(session)await acceptSession(session.user);sb.auth.onAuthStateChange(async(_event,session)=>{if(session){await acceptSession(session.user);site();route();}else{chatUnsub?.();chatUnsub=null;authUser=null;user=null;me=null;owner=canEdit=false;site();route();}});site();route();initChat();
 if(canEdit)db.collection("orders").onSnapshot(q=>{orders=q.docs.flatMap(d=>(d.data().list||[]).map(o=>({...o,doc:d.id}))).sort((a,b)=>String(b.time).localeCompare(a.time));showOrders()},()=>{});
 db.doc("site/main").onSnapshot(s=>{if(s.exists){data=norm({...structuredClone(D),...structuredClone(s.data())});theme();site()}if(!ready){ready=true;draft=null;route()}},()=>{msg="Saved data could not be loaded. Check Supabase SQL setup and reload.";route()});
 }catch(err){console.error("Supabase startup/connection error",err);msg=authErrorText(err,"Supabase startup / connection check");site();route();}})();
 </script><script>
-$("#admin").addEventListener("click",ev=>{if(!ev.target.closest("[data-logout]"))return;if(!LOCAL_PREVIEW)sb.auth.signOut();me=null;authUser=null;owner=canEdit=false;draft=null;location.hash="#top";site();route()});
+$("#admin").addEventListener("click",ev=>{if(!ev.target.closest("[data-logout]"))return;if(!LOCAL_PREVIEW)sb.auth.signOut();chatUnsub?.();chatUnsub=null;me=null;authUser=null;owner=canEdit=false;draft=null;location.hash="#top";site();route()});
 $("#admin").addEventListener("change",ev=>{if(ev.target.id=="jump")$('#admin [data-tab="'+ev.target.value+'"]')?.click()});
 const _s2=site;site=function(){_s2();if(!canEdit&&$("#contact"))$("#contact").insertAdjacentHTML("beforeend",'<p class="w"><button class="shop" id="alogin">Admin login</button></p>')};
 document.addEventListener("click",ev=>{if(ev.target.id!="alogin")return;auth("in")});
