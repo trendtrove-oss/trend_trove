@@ -279,9 +279,40 @@ $("#opts").onclick=ev=>{const b=ev.target.closest(".chip");if(!b)return;const bo
 const show=h=>{$("#ib").innerHTML=h;if(!$("#info").open)$("#info").showModal()};
 const showBag=()=>{location.hash="cart"};
 let me=null,after=null,authUser=null;
-const auth=(mode)=>{const up=mode==="up";if(mode==="fp")return show(`<h3>Reset password</h3><p>Enter your account email. Supabase will send a password reset link.</p><input id="ae" type="email" placeholder="Email" autocomplete="email"><p id="am" role="status"></p><button class="btn" data-go="fp">Send reset link</button> <button class="shop" data-auth="in">Back to log in</button>`);show(`<div class="chips"><button class="chip" data-auth="up" aria-pressed="${up}">1. Create account</button><button class="chip" data-auth="in" aria-pressed="${!up}">2. Log in</button></div>${up?'<input id="an" placeholder="Full name" autocomplete="name">':""}<input id="ae" type="email" placeholder="Email" autocomplete="email"><input id="ap" type="password" placeholder="Password (6 or more characters)" autocomplete="${up?"new-password":"current-password"}"><p id="am" role="status"></p><button class="btn" data-go="${mode}">${up?"Create account":"Log in"}</button>${up?"":' <button class="shop" data-auth="fp">Forgot password?</button>'}`)};
-async function go(mode){const v=i=>$(i)?.value.trim()||"",em=v("#ae").toLowerCase(),pw=v("#ap"),err=t=>$("#am").textContent=t;if(!/^\S+@\S+\.\S+$/.test(em))return err("Enter a valid email address.");try{if(mode==="fp"){const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;return err("Password reset email sent. Check your inbox.");}if(pw.length<6)return err("Password must be at least 6 characters.");if(mode==="up"){if(!v("#an"))return err("Enter your name.");const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:v("#an")}}});if(error)throw error;if(!data.session){return err("Account created. Check your email to confirm, then log in.");}await acceptSession(data.session.user);err("Account created successfully.");return;}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;await acceptSession(data.user);$("#info").close();const f=after;after=null;f?f():(owner?toAdmin():account());}catch(x){err(x.message||"Authentication failed.");}}
-async function acceptSession(u){authUser=u;me={email:u.email,name:u.user_metadata?.full_name||u.email?.split("@")[0]||"Customer"};user={id:async()=>u.id};const{data:pr}=await sb.from("profiles").select("role,full_name").eq("id",u.id).maybeSingle();owner=pr?.role==="admin"&&u.email?.toLowerCase()===ADMIN_EMAIL;canEdit=owner; if(pr?.full_name)me.name=pr.full_name;if(canEdit)initChat();}
+const LOCAL_PREVIEW=false; // Live mode: authentication and data use Supabase.
+const auth=(mode)=>{const up=mode==="up";if(mode==="fp")return show(`<h3>Reset password</h3><p>${LOCAL_PREVIEW?"Local preview accounts do not use email password reset.":"Enter your account email. Supabase will send a password reset link."}</p><input id="ae" type="email" placeholder="Email" autocomplete="email"><p id="am" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left"></p><button class="btn" data-go="fp">Send reset link</button> <button class="shop" data-auth="in">Back to log in</button>`);show(`<div class="chips"><button class="chip" data-auth="up" aria-pressed="${up}">1. Sign Up</button><button class="chip" data-auth="in" aria-pressed="${!up}">2. Log in</button></div>${up?'<input id="an" placeholder="Full name" autocomplete="name">':""}<input id="ae" type="email" placeholder="Email" autocomplete="email"><input id="ap" type="password" placeholder="Password (6 or more characters)" autocomplete="${up?"new-password":"current-password"}"><p id="am" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left"></p><button class="btn" data-go="${mode}">${up?"Sign Up":"Log in"}</button>${up?"":' <button class="shop" data-auth="fp">Forgot password?</button>'}<p class="muted">${LOCAL_PREVIEW?"Local preview account (browser only).":"Connected to Supabase. If a request fails, the exact error details will appear here."}</p>`)};
+function authErrorText(x,action){const parts=[`${action} failed.`,`Error name: ${x?.name||"Unknown"}`,`Message: ${x?.message||String(x)}`];if(x?.status)parts.push(`HTTP status: ${x.status}`);if(x?.code)parts.push(`Code: ${x.code}`);if(x?.details)parts.push(`Details: ${x.details}`);if(x?.hint)parts.push(`Hint: ${x.hint}`);parts.push(`Supabase URL: ${SUPABASE_URL}`);if(x instanceof TypeError||/failed to fetch|network|load failed/i.test(x?.message||""))parts.push("Network check: browser could not complete the request. This usually means the request did not reach Supabase (check internet, project URL, browser extensions, and Supabase project status). Browser does not expose a more specific cause for this fetch error.");return parts.join("\n");}
+async function go(mode){const v=i=>$(i)?.value.trim()||"",em=v("#ae").toLowerCase(),pw=v("#ap"),err=t=>{$("#am").textContent=t;};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return err("Enter a valid email address.");try{if(mode==="fp"){const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;return err("Password reset email sent. Check your inbox.");}if(pw.length<6)return err("Password must be at least 6 characters.");if(mode==="up"){if(!v("#an"))return err("Enter your name.");const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:v("#an")}}});if(error)throw error;if(!data.session){return err("Account created. Check your email to confirm, then log in.");}await acceptSession(data.session.user);err("Account created successfully.");return;}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;await acceptSession(data.user);if(data.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()&&!owner){await sb.auth.signOut();authUser=null;user=null;me=null;return err("Login successful, but Admin access was not verified. Check profiles: matching UID, email, role=admin, admin_role_ok=true, and the profiles SELECT policy.");}$("#info").close();const f=after;after=null;f?f():(owner?toAdmin():account());}catch(x){console.error("Supabase authentication error",{action:mode,error:x});err(authErrorText(x,mode==="up"?"Sign Up":mode==="fp"?"Password reset":"Login"));}}
+async function acceptSession(u){
+ authUser=u;
+ me={email:u.email,name:u.user_metadata?.full_name||u.email?.split("@")[0]||"Customer"};
+ user={id:async()=>u.id};
+ owner=false;canEdit=false;
+ if(u.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+  try{
+   let profile=null,profileError=null;
+   const byId=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();
+   if(byId.error){profileError=byId.error;}
+   else profile=byId.data;
+   if(!profile){
+    const byUserId=await sb.from("profiles").select("*").eq("user_id",u.id).maybeSingle();
+    if(byUserId.error)profileError=byUserId.error;
+    else profile=byUserId.data;
+   }
+   owner=!!profile
+    &&String(profile.email||"").toLowerCase()===u.email.toLowerCase()
+    &&String(profile.role||"").toLowerCase()==="admin"
+    &&profile.admin_role_ok===true;
+   if(!owner&&profileError)throw profileError;
+  }catch(x){
+   console.error("Admin profile verification failed:",x);
+   owner=false;
+  }
+ }
+ canEdit=owner;
+ if(canEdit)initChat();
+ return owner;
+}
 const need=f=>{if(me)return f();after=f;auth("in")};
 async function account(){if(!me){auth("in");return}if(owner){toAdmin();return}let mine=[];try{const sn=await db.doc("orders/"+await user.id()).get();mine=sn.exists?sn.data().list.filter(o=>o.account==me.email):[]}catch{}
 show(`<h3>My account</h3><p><b>${e(me.name)}</b><br>${e(me.email)}</p><h4>My orders</h4>${mine.map(o=>`<p>${e(o.item)} × ${e(o.qty)}</p>`).join("")||"<p>No orders yet.</p>"}${canEdit?'<p><a class="shop" href="#admin">Open admin panel</a></p>':""}<a class="btn" href="#myorders">My orders page</a> <button class="btn" data-out>Log out</button>`)}
@@ -300,7 +331,7 @@ if(k.act=="fav")show(`<h3>Favourites</h3>${favs.map(n=>`<p>${e(n)}</p>`).join(""
 if(k.act=="search")$("#q").focus()};
 $("#site").oninput=ev=>{if(ev.target.id=="q"){q=ev.target.value.toLowerCase();products()}};
 $("#ic").onclick=()=>$("#info").close();
-$("#info").onclick=ev=>{const k=ev.target.dataset;if(k.auth)auth(k.auth);if(k.go)go(k.go);if(k.out!=null){sb.auth.signOut();me=null;authUser=null;owner=canEdit=false;$("#info").close()}if(k.rm!=null){bag.splice(+k.rm,1);keep("bag",bag);site();showBag()}if(k.checkout!=null){$("#info").close();need(()=>open_({item:bag.map(p=>p.item).join(", "),price:bag.map(p=>p.price).filter(Boolean).join(" + "),all:true}))}if(ev.target.hash=="#myorders")$("#info").close();if(ev.target.hash=="#admin")$("#info").close()};
+$("#info").onclick=ev=>{const k=ev.target.dataset;if(k.auth)auth(k.auth);if(k.go)go(k.go);if(k.out!=null){if(!LOCAL_PREVIEW)sb.auth.signOut();me=null;authUser=null;owner=canEdit=false;$("#info").close()}if(k.rm!=null){bag.splice(+k.rm,1);keep("bag",bag);site();showBag()}if(k.checkout!=null){$("#info").close();need(()=>open_({item:bag.map(p=>p.item).join(", "),price:bag.map(p=>p.price).filter(Boolean).join(" + "),all:true}))}if(ev.target.hash=="#myorders")$("#info").close();if(ev.target.hash=="#admin")$("#info").close()};
 const gate=()=>{if(me)return true;need(()=>say("You are logged in. Press the button again."));return false};
 $("#add").onclick=()=>{if(!gate())return;const p=prod(item.item);bag.push({item:`${item.item} (${[size,color].filter(Boolean).join(", ")})`,name:item.item,price:item.price,size,color,qty:Math.max(1,Math.min(+p?.stock||1,+$("#oq").value||1))});keep("bag",bag);site();location.hash="cart"};
 $("#x").onclick=()=>{location.hash="shop"};
@@ -344,8 +375,8 @@ $("#chatsend").onclick=async()=>{const t=$("#chatin").value.trim();if(!t||!me)re
 $("#chatin").onkeydown=ev=>{if(ev.key=="Enter")$("#chatsend").click()};
 const fit=()=>{const w=document.documentElement.clientWidth;$("#site").style.zoom=w>=1000?w/1536:1};addEventListener("resize",fit);fit();
 addEventListener("hashchange",route);site();route();
-const SUPABASE_URL="https://ilsryuknmubyjllxpigf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_cMkJ1CqlwBps6wf3m_lHxQ_nXFU_U5A";
+const SUPABASE_URL="https://lhqonqpylzlpaixqcrkp.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_sVGH623bMu0JI7WW6Ow9nw_AQt_JjjI";
 const ADMIN_EMAIL="izza30694@gmail.com";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 db={
@@ -360,12 +391,12 @@ db={
  }}
 };
 assets={async upload(file){const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").toLowerCase()||"jpg",path=`${authUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;const{error}=await sb.storage.from("boutique-assets").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(error)throw error;const{data}=sb.storage.from("boutique-assets").getPublicUrl(path);return{url:data.publicUrl};}};
-(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(session)await acceptSession(session.user);sb.auth.onAuthStateChange(async(_event,session)=>{if(session){await acceptSession(session.user);}else{authUser=null;user=null;me=null;owner=canEdit=false;}});site();route();initChat();
+(async()=>{try{if(LOCAL_PREVIEW){ready=true;msg="Local preview mode: sign up and admin access are temporary and browser-only.";site();route();return;}const{data:{session}}=await sb.auth.getSession();if(session)await acceptSession(session.user);sb.auth.onAuthStateChange(async(_event,session)=>{if(session){await acceptSession(session.user);site();route();}else{authUser=null;user=null;me=null;owner=canEdit=false;site();route();}});site();route();initChat();
 if(canEdit)db.collection("orders").onSnapshot(q=>{orders=q.docs.flatMap(d=>(d.data().list||[]).map(o=>({...o,doc:d.id}))).sort((a,b)=>String(b.time).localeCompare(a.time));showOrders()},()=>{});
 db.doc("site/main").onSnapshot(s=>{if(s.exists){data=norm({...structuredClone(D),...structuredClone(s.data())});theme();site()}if(!ready){ready=true;draft=null;route()}},()=>{msg="Saved data could not be loaded. Check Supabase SQL setup and reload.";route()});
-}catch(err){console.error(err);msg="Supabase setup is incomplete. Apply the included SQL setup, then reload.";site();route();}})();
+}catch(err){console.error("Supabase startup/connection error",err);msg=authErrorText(err,"Supabase startup / connection check");site();route();}})();
 </script><script>
-$("#admin").addEventListener("click",ev=>{if(!ev.target.closest("[data-logout]"))return;sb.auth.signOut();me=null;authUser=null;owner=canEdit=false;draft=null;location.hash="#top";site();route()});
+$("#admin").addEventListener("click",ev=>{if(!ev.target.closest("[data-logout]"))return;if(!LOCAL_PREVIEW)sb.auth.signOut();me=null;authUser=null;owner=canEdit=false;draft=null;location.hash="#top";site();route()});
 $("#admin").addEventListener("change",ev=>{if(ev.target.id=="jump")$('#admin [data-tab="'+ev.target.value+'"]')?.click()});
 const _s2=site;site=function(){_s2();if(!canEdit&&$("#contact"))$("#contact").insertAdjacentHTML("beforeend",'<p class="w"><button class="shop" id="alogin">Admin login</button></p>')};
 document.addEventListener("click",ev=>{if(ev.target.id!="alogin")return;auth("in")});
